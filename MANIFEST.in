@@ -1,0 +1,8 @@
+include README.md README.en.md NOTICE.md SECURITY.md
+recursive-include docs *.md *.png
+recursive-include workbench/src *.vue *.js *.css
+include workbench/package.json workbench/package-lock.json workbench/index.html workbench/vite.config.js
+recursive-include tests *.py *.cs
+recursive-include scripts *.py
+recursive-include src/wechat_mcp/assets *.ps1 *.json *.html *.js *.css *.txt
+global-exclude *.py[cod]

@@ -1,0 +1,48 @@
+{
+  "chatlab": {
+    "version": "0.0.2",
+    "exportedAt": 1764954300
+  },
+  "meta": {
+    "name": "纸飞机工作室 · 合成样例",
+    "platform": "wechat",
+    "type": "group",
+    "groupId": "demo-studio"
+  },
+  "members": [
+    {
+      "platformId": "demo-lin",
+      "accountName": "林叶（示例）"
+    },
+    {
+      "platformId": "demo-an",
+      "accountName": "安禾（示例）"
+    }
+  ],
+  "messages": [
+    {
+      "sender": "demo-lin",
+      "accountName": "林叶（示例）",
+      "timestamp": 1764925200,
+      "type": 0,
+      "content": "决定：周五交付绿色封面，我来定稿。",
+      "platformMessageId": "demo-1"
+    },
+    {
+      "sender": "demo-an",
+      "accountName": "安禾（示例）",
+      "timestamp": 1764925500,
+      "type": 0,
+      "content": "确认：演示使用合成聊天数据，由我整理。",
+      "platformMessageId": "demo-2"
+    },
+    {
+      "sender": "demo-lin",
+      "accountName": "林叶（示例）",
+      "timestamp": 1764925800,
+      "type": 0,
+      "content": "待办：下周一检查搜索结果能否跳回原消息。",
+      "platformMessageId": "demo-3"
+    }
+  ]
+}

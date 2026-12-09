@@ -1,0 +1,72 @@
+name: Verify and release
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+        working-directory: workbench
+      - run: npm run build
+        working-directory: workbench
+      - run: git diff --exit-code -- src/wechat_mcp/assets/web
+      - run: python -m pip install build
+      - run: python -m build
+      - run: python scripts/verify_release.py dist
+      - name: Install and test wheel
+        shell: pwsh
+        run: |
+          $wheel = Get-ChildItem dist/*.whl
+          python -m pip install $wheel.FullName
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m unittest discover -s tests -v
+      - name: Run the workbench in Chromium
+        shell: pwsh
+        run: |
+          python -m pip install playwright
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $env:WECHAT_TEST_BROWSER = (Get-Command chrome.exe -ErrorAction SilentlyContinue).Source
+          if (!$env:WECHAT_TEST_BROWSER) { $env:WECHAT_TEST_BROWSER = Join-Path $env:ProgramFiles 'Google\Chrome\Application\chrome.exe' }
+          if (!(Test-Path -LiteralPath $env:WECHAT_TEST_BROWSER)) {
+            Remove-Item Env:WECHAT_TEST_BROWSER
+            python -m playwright install chromium
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          python scripts/workbench_smoke.py --cli (Get-Command wechat-mcp).Source
+      - uses: actions/upload-artifact@v4
+        with:
+          name: distribution
+          path: dist/*
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: verify
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: distribution
+          path: dist
+      - name: Publish verified artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          actual=$(python -c 'import tomllib; print("v"+tomllib.load(open("pyproject.toml","rb"))["project"]["version"])')
+          test "$actual" = "$RELEASE_TAG"
+          gh release create "$RELEASE_TAG" --verify-tag --title "WeChat MCP $RELEASE_TAG" --notes-file docs/release-notes.md dist/*
