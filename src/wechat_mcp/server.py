@@ -24,9 +24,11 @@ def build_server(store=None):
         return {"version": __version__, "mode": "local export", **store.stats()}
 
     @app.tool()
-    def list_wechat_conversations(search: str = "", limit: int = 100) -> list[dict]:
-        """Find imported conversations by name or ID."""
-        return store.chats(search, limit)
+    def list_wechat_conversations(
+        search: str = "", limit: int = 100, page: int = 1
+    ) -> list[dict]:
+        """Find imported conversations by name or ID, one page at a time."""
+        return store.chats(search, limit, page)
 
     @app.tool()
     def get_wechat_records(

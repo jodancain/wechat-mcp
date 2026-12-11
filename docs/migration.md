@@ -2,7 +2,7 @@
 
 WeChat MCP 源自 [WeChatAI](https://github.com/jodancain/wwwwcccccddddd/tree/d7a3da699799ace5b54fbcdf0428ed2061bab928) 的聊天工作台、记录查询、知识检索及日报需求。旧仓继续承载原应用、历史提交和旧版部署说明。此版本的源码与测试可独立安装。
 
-| 旧能力 | v0.1.0 使用方式 |
+| 旧能力 | v0.1.1 使用方式 |
 |---|---|
 | 项目状态、会话和历史记录 | `wechat_project_status`、`list_wechat_conversations`、`get_wechat_records` 使用当前导入库 |
 | 针对某个联系人的上下文、历史、搜索 | 将会话 ID 传给 `get_conversation_context`、`get_wechat_records` 或 `search_wechat_knowledge` |

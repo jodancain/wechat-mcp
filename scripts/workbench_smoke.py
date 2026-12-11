@@ -48,6 +48,14 @@ def run(cli, screenshot):
                 assert "wechat-mcp://messages/" in dialog.inner_text()
                 assert "林叶（示例）" in dialog.inner_text()
                 page.get_by_role("button", name="关闭").click()
+                find = page.get_by_role("textbox", name="查找会话")
+                find.fill("nonexistent-room")
+                find.press("Enter")
+                page.get_by_role("heading", name="未找到会话").wait_for()
+                find.fill("demo-studio")
+                find.press("Enter")
+                page.get_by_role("heading", name="纸飞机工作室 · 合成样例").wait_for()
+                expect(page.get_by_role("button", name="下一页", exact=True)).to_be_disabled()
                 page.set_viewport_size({"width": 375, "height": 812})
                 assert page.evaluate(
                     "document.documentElement.scrollWidth <= innerWidth"

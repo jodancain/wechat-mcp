@@ -120,6 +120,12 @@ nav button,
   padding: 10px;
   overflow-wrap: anywhere;
 }
+nav form button,
+nav footer button {
+  width: auto;
+  margin: 0;
+  padding: 7px;
+}
 .cite span {
   color: #276949;
   display: block;

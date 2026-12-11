@@ -11,6 +11,9 @@ const query = ref(''),
   error = ref(''),
   loading = ref(false)
 const groups = { decision: '决定', action: '待办', discussion: '讨论' }
+const chatFilter = ref(''), activeFilter = ref(''), chatPage = ref(1)
+const moreChats = ref(false), moreMessages = ref(false), listing = ref(false)
+let listRevision = 0
 let revision = 0,
   evidenceRevision = 0
 async function api(path, args = {}) {
@@ -28,11 +31,12 @@ async function load() {
     const id = chat.value?.id
     if (!id) return
     const [rows, summary] = await Promise.all([
-      api('messages', { chat: id, q: query.value, page: page.value }),
+      api('messages', { chat: id, q: query.value, page: page.value, paged: 1 }),
       api('report', { chat: id, day: day.value }),
     ])
     if (current === revision) {
-      messages.value = rows
+      messages.value = rows.items
+      moreMessages.value = rows.has_more
       report.value = summary
     }
   } catch (e) {
@@ -47,6 +51,7 @@ function select(c) {
   query.value = ''
   day.value = ''
   messages.value = []
+  moreMessages.value = false
   report.value = null
   load()
 }
@@ -72,14 +77,25 @@ function time(ts) {
     new Date(ts * 1000).toISOString().replace('T', ' ').slice(0, 16) + ' UTC'
   )
 }
-onMounted(async () => {
+async function listChats(targetPage, filter) {
+  const current = ++listRevision
+  listing.value = true
+  error.value = ''
   try {
-    chats.value = await api('chats')
-    if (chats.value.length) select(chats.value[0])
+    const result = await api('chats', { q: filter, page: targetPage, paged: 1 })
+    if (current !== listRevision) return
+    chats.value = result.items
+    moreChats.value = result.has_more
+    activeFilter.value = filter
+    chatPage.value = targetPage
+    if (!chats.value.some(c => c.id === chat.value?.id)) select(chats.value[0] || null)
   } catch (e) {
-    error.value = e.message
+    if (current === listRevision) error.value = e.message
+  } finally {
+    if (current === listRevision) listing.value = false
   }
-})
+}
+onMounted(() => listChats(1, ''))
 </script>
 <template>
   <header><strong>WeChat MCP</strong><span>消息工作台</span></header>
@@ -87,6 +103,10 @@ onMounted(async () => {
   <main>
     <nav>
       <h2>会话</h2>
+      <form @submit.prevent="listChats(1, chatFilter.trim())">
+        <input v-model="chatFilter" aria-label="查找会话" placeholder="会话名或 ID" />
+        <button>查找</button>
+      </form>
       <button
         v-for="c in chats"
         :key="c.id"
@@ -96,10 +116,15 @@ onMounted(async () => {
         <b>{{ c.name }}</b
         ><small>{{ c.messages }} 条消息</small>
       </button>
+      <footer v-if="chatPage > 1 || moreChats" aria-label="会话翻页">
+        <button :disabled="chatPage === 1 || listing" @click="listChats(chatPage - 1, activeFilter)">上一组会话</button>
+        <button :disabled="!moreChats || listing" @click="listChats(chatPage + 1, activeFilter)">下一组会话</button>
+      </footer>
     </nav>
     <section>
-      <h1>{{ chat?.name || '导入会话' }}</h1>
-      <p v-if="!chats.length">
+      <h1>{{ chat?.name || (activeFilter ? '未找到会话' : '导入会话') }}</h1>
+      <p v-if="!listing && !chats.length && activeFilter">试试其他会话名或 ID，或清空查找条件。</p>
+      <p v-else-if="!listing && !chats.length">
         在终端运行 <code>wechat-mcp demo</code> 加载样例，然后刷新此页。
       </p>
       <template v-if="chat"
@@ -125,7 +150,7 @@ onMounted(async () => {
             上一页</button
           ><span>第 {{ page }} 页</span
           ><button
-            :disabled="messages.length !== 50 || loading"
+            :disabled="!moreMessages || loading"
             @click="turnPage(1)"
           >
             下一页

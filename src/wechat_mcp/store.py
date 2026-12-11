@@ -153,16 +153,24 @@ class Store:
                 ).fetchone()
             )
 
-    def chats(self, search="", limit=100):
+    def chats(self, search="", limit=100, page=1, *, with_more=False):
+        limit = page_size(limit)
+        if not 1 <= page <= 100000:
+            raise ValueError("Invalid page")
         with self.connection() as db:
             rows = db.execute(
                 """SELECT c.id,c.name,count(m.id) AS messages,max(m.ts) AS latest
                 FROM chats c LEFT JOIN messages m ON m.chat=c.id
                 WHERE instr(lower(c.name),lower(?)) OR instr(lower(c.id),lower(?)) OR ?=''
-                GROUP BY c.id ORDER BY latest DESC,c.id LIMIT ?""",
-                (search, search, search, page_size(limit)),
+                GROUP BY c.id ORDER BY latest DESC,c.id LIMIT ? OFFSET ?""",
+                (search, search, search, limit + int(with_more), (page - 1) * limit),
             )
-            return [dict(r) for r in rows]
+            items = [dict(r) for r in rows]
+        return (
+            {"items": items[:limit], "has_more": len(items) > limit}
+            if with_more
+            else items
+        )
 
     @staticmethod
     def message(row):
@@ -177,7 +185,9 @@ class Store:
                 raise ValueError("Unknown message ID")
             return self.message(row)
 
-    def records(self, chat="", search="", limit=50, page=1, hours=0, day=""):
+    def records(
+        self, chat="", search="", limit=50, page=1, hours=0, day="", *, with_more=False
+    ):
         if not 1 <= page <= 100000 or not 0 <= hours <= 24 * 366 * 100:
             raise ValueError("Invalid page or hours")
         lower, upper = (int(time.time()) - hours * 3600 if hours else 0), 253402300800
@@ -213,10 +223,17 @@ class Store:
             + " ORDER BY ts DESC,id DESC LIMIT ? OFFSET ?"
         )
         with self.connection() as db:
-            return [
+            items = [
                 self.message(r)
-                for r in db.execute(sql, [*args, limit, (page - 1) * limit])
+                for r in db.execute(
+                    sql, [*args, limit + int(with_more), (page - 1) * limit]
+                )
             ]
+        return (
+            {"items": items[:limit], "has_more": len(items) > limit}
+            if with_more
+            else items
+        )
 
     def report(self, chat="", day="", limit=50):
         rows = self.records(chat=chat, day=day, limit=limit)

@@ -69,4 +69,5 @@ jobs:
         run: |
           actual=$(python -c 'import tomllib; print("v"+tomllib.load(open("pyproject.toml","rb"))["project"]["version"])')
           test "$actual" = "$RELEASE_TAG"
+          (cd dist && sha256sum --strict --check SHA256SUMS.txt)
           gh release create "$RELEASE_TAG" --verify-tag --title "WeChat MCP $RELEASE_TAG" --notes-file docs/release-notes.md dist/*

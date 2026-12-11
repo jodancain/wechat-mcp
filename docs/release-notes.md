@@ -1,7 +1,9 @@
-# WeChat MCP 0.1.0
+# WeChat MCP 0.1.1
 
-Download the wheel, install it in a Python 3.11+ environment and run `wechat-mcp demo` followed by `wechat-mcp web`. You can search three synthetic messages, extract decisions and navigate to their original text. The same records are available over MCP stdio. The archive supports atomic, repeatable ChatLab JSON imports.
+工作台现在能按会话名或 ID 查找，并逐页浏览完整会话列表。之前排在前 200 名以后的会话无法从侧栏打开。消息恰好填满最后一页时，“下一页”会正确停用。MCP 工具 `list_wechat_conversations` 新增可选的 `page` 参数，原有调用方式仍然有效。
 
-The Windows adapter previews drafts and checks the foreground conversation before a local operator submits text. Live compatibility depends on a locally tested WeChat profile. The optional legacy bridge connects to an existing loopback WeChatAI instance. SHA256SUMS.txt lists the wheel and source distribution digests.
+The workbench can now find conversations by name or ID and browse past the first 200 chats. It no longer offers an empty next page when the last message fills the current page. MCP clients can pass an optional one-based `page` to `list_wechat_conversations`.
 
-The release candidate was installed into a fresh Python 3.11 environment on Windows build 28000. All 18 automated tests passed. A headless Chromium session verified search, opening original messages, and the mobile layout. A disposable native WPF window received the exact synthetic message and rejected a second destination with the same display name. WeChat 4.2.0.13 was installed on this machine; a live WeChat delivery receipt still requires an account-level test.
+Install the wheel in a Python 3.11+ environment, run `wechat-mcp demo`, then `wechat-mcp web`. The wheel, Python source distribution and full source ZIP are verified against the tracked source; all three are listed in `SHA256SUMS.txt`. On Windows, run `Get-FileHash <downloaded-file> -Algorithm SHA256` and compare the result with its entry.
+
+Windows desktop submission still requires operator confirmation and a locally verified profile. Tests use synthetic messages and do not establish delivery to a live WeChat account.

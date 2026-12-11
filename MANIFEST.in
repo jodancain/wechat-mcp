@@ -1,3 +1,4 @@
+include .gitattributes .gitignore .github/workflows/release.yml
 include README.md README.en.md NOTICE.md SECURITY.md
 recursive-include docs *.md *.png
 recursive-include workbench/src *.vue *.js *.css

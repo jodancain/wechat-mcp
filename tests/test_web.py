@@ -12,6 +12,48 @@ from wechat_mcp.web import start
 
 
 class WorkbenchTests(unittest.TestCase):
+    def test_browse_past_200_chats_and_stop_on_exactly_50_messages(self):
+        with tempfile.TemporaryDirectory() as d:
+            store = Store(Path(d) / "example.db")
+            with store.connection() as db:
+                db.executemany(
+                    "INSERT INTO chats VALUES (?,?)",
+                    [(f"room-{i:03}", f"Room {i:03}") for i in range(201)],
+                )
+            store.import_rows(
+                "room-200",
+                "Room 200",
+                [
+                    {"sender": "example", "timestamp": i, "content": "test", "type": 0}
+                    for i in range(50)
+                ],
+            )
+            server, url = start(store)
+            thread = threading.Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+
+            def read(query):
+                with urlopen(url + query) as response:
+                    return json.load(response)
+
+            try:
+                pages = [read(f"api/chats?paged=1&page={n}") for n in range(1, 6)]
+                self.assertEqual([p["has_more"] for p in pages], [True] * 4 + [False])
+                self.assertEqual(len({c["id"] for p in pages for c in p["items"]}), 201)
+                self.assertEqual(
+                    read("api/chats?paged=1&q=Room%20199")["items"][0]["id"], "room-199"
+                )
+                batch = read("api/messages?chat=room-200&paged=1")
+                self.assertEqual(len(batch["items"]), 50)
+                self.assertFalse(batch["has_more"])
+                self.assertIsInstance(read("api/messages?chat=room-200"), list)
+                with self.assertRaises(HTTPError):
+                    read("api/chats?paged=1&page=0")
+            finally:
+                server.shutdown()
+                server.server_close()
+                thread.join()
+
     def test_workbench_routes_and_origin(self):
         with tempfile.TemporaryDirectory() as d:
             store = Store(Path(d) / "example.db")

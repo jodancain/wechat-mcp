@@ -2,7 +2,9 @@
 
 Search locally imported WeChat conversations from an MCP assistant. Reports quote messages and link back to each original using a stable resource URI. The bundled Vue workbench shows conversations, a message timeline, decisions and action items.
 
-[中文](README.md) · [Release downloads](https://github.com/jodancain/wechat-mcp/releases/tag/v0.1.0)
+[中文](README.md) · [Release downloads](https://github.com/jodancain/wechat-mcp/releases/tag/v0.1.1)
+
+The [ecosystem notes (Chinese)](docs/ecosystem.md) distinguish runtime dependencies, format support and related projects.
 
 ![A synthetic conversation with decisions linked to their original messages](docs/workbench.png)
 
@@ -11,12 +13,12 @@ Search locally imported WeChat conversations from an MCP assistant. Reports quot
 Download the wheel from the release page. From its directory, run these commands with Python 3.11 or newer in a virtual environment:
 
 ```console
-python -m pip install ./jodancain_wechat_mcp-0.1.0-py3-none-any.whl
+python -m pip install ./jodancain_wechat_mcp-0.1.1-py3-none-any.whl
 wechat-mcp demo
 wechat-mcp web
 ```
 
-Select a report item to open its original text. The synthetic studio conversation contains three messages on 5 December 2025 UTC. Run `wechat-mcp report --chat demo-studio --day 2025-12-05` to print the report.
+Find a conversation by name or ID in the sidebar, or page through the full list. Select a report item to open its original text. The synthetic studio conversation contains three messages on 5 December 2025 UTC. Run `wechat-mcp report --chat demo-studio --day 2025-12-05` to print the report.
 
 ## Import and connect
 

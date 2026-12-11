@@ -57,10 +57,20 @@ def start(store, port=0):
             try:
                 chat = q.get("chat", "")
                 if key == "api/chats":
-                    result = store.chats(q.get("q", ""), 200)
+                    paged = q.get("paged") == "1"
+                    result = store.chats(
+                        q.get("q", ""),
+                        50 if paged else 200,
+                        int(q.get("page", "1")),
+                        with_more=paged,
+                    )
                 elif key == "api/messages":
                     result = store.records(
-                        chat, q.get("q", ""), 50, int(q.get("page", "1"))
+                        chat,
+                        q.get("q", ""),
+                        50,
+                        int(q.get("page", "1")),
+                        with_more=q.get("paged") == "1",
                     )
                 elif key == "api/report":
                     result = store.report(chat, q.get("day", ""), 100)
