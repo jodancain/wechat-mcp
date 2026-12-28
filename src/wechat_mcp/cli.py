@@ -10,6 +10,10 @@ from .store import Store
 
 
 def main():
+    from . import content
+
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(prog="wechat-mcp")
     parser.add_argument("--version", action="version", version=__version__)
     parser.add_argument("--db", help="Local archive path (also WECHAT_MCP_DB)")
@@ -24,6 +28,36 @@ def main():
         "--chat-id", help="Stable conversation key, required when groupId is absent"
     )
     commands.add_parser("status")
+    files = commands.add_parser(
+        "ingest", help="Index a shared card, exported page, screenshot or video"
+    )
+    files.add_argument("file", type=Path)
+    files.add_argument("--kind", choices=content.LABELS, default="")
+    files.add_argument("--author", default="")
+    files.add_argument("--title", default="")
+    files.add_argument("--samples", type=int, default=8)
+    files.add_argument("--no-asr", action="store_true")
+    article = commands.add_parser(
+        "article", help="Save a public WeChat article or a link-only fallback"
+    )
+    article.add_argument("url")
+    visible = commands.add_parser(
+        "capture", help="Read the selected foreground WeChat page using local OCR"
+    )
+    visible.add_argument("kind", choices=content.LABELS)
+    visible.add_argument("--window-title", required=True)
+    visible.add_argument("--author", default="")
+    visible.add_argument(
+        "--region", default="", help="left,top,right,bottom percentages"
+    )
+    visible.add_argument("--delay", type=int, default=5, choices=range(31))
+    topics = commands.add_parser("content", help="Browse the content archive")
+    topics.add_argument("--kind", choices=content.LABELS, default="")
+    topics.add_argument("--author", default="")
+    topics.add_argument("--day", default="")
+    topics.add_argument("--search", default="")
+    topics.add_argument("--page", type=int, default=1)
+    topics.add_argument("--id", default="")
     legacy = commands.add_parser(
         "import-legacy",
         help="Import a selected conversation from an existing WeChatAI application archive",
@@ -102,7 +136,45 @@ def main():
                         webbrowser.open(url)
                     server.serve_forever()
                 return
-            if args.action == "demo":
+            if args.action == "ingest":
+                from .media import ingest_file
+
+                result = ingest_file(
+                    store,
+                    args.file,
+                    args.kind,
+                    args.title,
+                    args.author,
+                    args.samples,
+                    not args.no_asr,
+                )
+            elif args.action == "article":
+                row = content.fetch_article(args.url)
+                result = content.save(
+                    store, row, "article_body" if row.get("text") else "card"
+                )
+                result["coverage"] = "article_body" if row.get("text") else "card"
+            elif args.action == "content":
+                result = (
+                    content.lookup(store, args.id)
+                    if args.id
+                    else content.search(
+                        store,
+                        args.kind,
+                        args.search,
+                        args.author,
+                        args.day,
+                        page=args.page,
+                    )
+                )
+            elif args.action == "capture":
+                from .visible import capture
+
+                time.sleep(args.delay)
+                result = capture(
+                    store, args.kind, args.window_title, args.author, args.region
+                )
+            elif args.action == "demo":
                 result = store.import_file(
                     Path(__file__).with_name("assets") / "demo.json"
                 )

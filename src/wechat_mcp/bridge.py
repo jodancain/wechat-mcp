@@ -12,7 +12,7 @@ class StayLocal(HTTPRedirectHandler):
         raise ValueError("Legacy backend redirects are disabled")
 
 
-def register_legacy(app):
+def register_legacy(app, store=None):
     base = os.environ.get("WECHAT_MCP_LEGACY_URL", "").rstrip("/")
     if not base:
         return
@@ -86,6 +86,49 @@ def register_legacy(app):
                 "page_size": max(1, min(limit, 200)),
             },
         )
+
+    @app.tool()
+    def legacy_knowledge_status() -> dict:
+        """Return coverage of the authenticated local archive."""
+        return call("/open/v1/knowledge/status")
+
+    @app.tool()
+    def import_legacy_shares(talker: str, page: int = 1, limit: int = 50) -> dict:
+        """Index recognized cards and video descriptions from one selected legacy conversation page."""
+        from .content import from_message, save
+
+        records = legacy_conversation_history(talker, limit=limit, page=page)
+        rows = (
+            records.get("messages", records.get("items"))
+            if isinstance(records, dict)
+            else records
+        )
+        if not isinstance(rows, list):
+            raise ValueError("Invalid message page")
+        found = []
+        for row in rows:
+            if not isinstance(row, dict):
+                continue
+            for field in ("content", "display_content"):
+                raw = row.get(field)
+                if isinstance(raw, dict):
+                    raw = json.dumps(raw, ensure_ascii=False)
+                if not isinstance(raw, str) or not raw:
+                    continue
+                item = from_message(
+                    {"content": raw, "type": 3 if row.get("type") in (43, 62) else 99}
+                )
+                if item:
+                    if type(row.get("create_time")) is int:
+                        item["timestamp"] = row["create_time"]
+                    if row.get("id") is not None:
+                        item["origin_id"] = str(row["id"])
+                    found.append(item)
+                    break
+        return {
+            "scanned": len(rows),
+            **(save(store, found) if found else {"added": 0, "existing": 0, "ids": []}),
+        }
 
     @app.tool()
     def legacy_knowledge_search(query: str, talker: str = "", limit: int = 12) -> dict:

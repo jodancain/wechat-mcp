@@ -7,6 +7,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
+from . import content
+
 
 def start(store, port=0):
     root = Path(__file__).with_name("assets") / "web"
@@ -56,7 +58,26 @@ def start(store, port=0):
             q = {k: v[0] for k, v in parse_qs(loc.query).items()}
             try:
                 chat = q.get("chat", "")
-                if key == "api/chats":
+                if key == "api/content":
+                    result = content.search(
+                        store,
+                        q.get("kind", ""),
+                        q.get("q", ""),
+                        q.get("author", ""),
+                        q.get("day", ""),
+                        page=int(q.get("page", "1")),
+                    )
+                elif key == "api/item":
+                    result = content.lookup(store, q.get("id", ""))
+                elif key == "api/frame":
+                    return self.reply(
+                        200,
+                        content.frame(
+                            store, q.get("id", ""), int(q.get("position", "-1"))
+                        ),
+                        "image/jpeg",
+                    )
+                elif key == "api/chats":
                     paged = q.get("paged") == "1"
                     result = store.chats(
                         q.get("q", ""),

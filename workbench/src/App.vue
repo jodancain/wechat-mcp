@@ -1,5 +1,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
+import ContentLibrary from './ContentLibrary.vue'
+const library = ref(false)
 const chats = ref([]),
   chat = ref(null),
   messages = ref([]),
@@ -98,7 +100,12 @@ async function listChats(targetPage, filter) {
 onMounted(() => listChats(1, ''))
 </script>
 <template>
-  <header><strong>WeChat MCP</strong><span>消息工作台</span></header>
+  <header><strong>WeChat MCP</strong>
+    <button :aria-pressed="!library" @click="library=false">会话</button>
+    <button :aria-pressed="library" @click="library=true; evidence=null; ++evidenceRevision">内容库</button>
+  </header>
+  <ContentLibrary v-if="library" />
+  <template v-else>
   <p v-if="error" role="alert">{{ error }}</p>
   <main>
     <nav>
@@ -189,4 +196,5 @@ onMounted(() => listChats(1, ''))
     <p>{{ evidence.body }}</p>
     <code>{{ evidence.source }}</code>
   </dialog>
+  </template>
 </template>

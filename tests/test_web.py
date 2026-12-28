@@ -62,6 +62,24 @@ class WorkbenchTests(unittest.TestCase):
             thread = threading.Thread(target=server.serve_forever, daemon=True)
             thread.start()
             try:
+                from wechat_mcp import content
+
+                saved = content.save(
+                    store,
+                    {"category": "video", "title": "Synthetic clip"},
+                    "video_sample",
+                    [b"test-frame"],
+                )
+                key = saved["ids"][0]
+                with urlopen(url + "api/content?kind=video") as res:
+                    self.assertEqual(json.load(res)["items"][0]["id"], key)
+                with urlopen(url + "api/item?id=" + key) as res:
+                    self.assertEqual(json.load(res)["coverage"], "video_sample")
+                with urlopen(url + "api/frame?position=0&id=" + key) as res:
+                    self.assertEqual(res.getheader("Content-Type"), "image/jpeg")
+                    self.assertEqual(res.read(), b"test-frame")
+                with self.assertRaises(HTTPError):
+                    urlopen(url + "api/frame?position=999999999999999999999&id=" + key)
                 with urlopen(url) as page:
                     self.assertIn(b'<div id="app">', page.read())
                 with urlopen(url + "api/report?chat=demo-studio") as response:

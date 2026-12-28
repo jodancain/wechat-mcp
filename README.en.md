@@ -2,7 +2,7 @@
 
 Search locally imported WeChat conversations from an MCP assistant. Reports quote messages and link back to each original using a stable resource URI. The bundled Vue workbench shows conversations, a message timeline, decisions and action items.
 
-[中文](README.md) · [Release downloads](https://github.com/jodancain/wechat-mcp/releases/tag/v0.1.1)
+[中文](README.md) · [Release downloads](https://github.com/jodancain/wechat-mcp/releases/tag/v0.2.0)
 
 The [ecosystem notes (Chinese)](docs/ecosystem.md) distinguish runtime dependencies, format support and related projects.
 
@@ -13,7 +13,7 @@ The [ecosystem notes (Chinese)](docs/ecosystem.md) distinguish runtime dependenc
 Download the wheel from the release page. From its directory, run these commands with Python 3.11 or newer in a virtual environment:
 
 ```console
-python -m pip install ./jodancain_wechat_mcp-0.1.1-py3-none-any.whl
+python -m pip install ./jodancain_wechat_mcp-0.2.0-py3-none-any.whl
 wechat-mcp demo
 wechat-mcp web
 ```
@@ -27,6 +27,14 @@ Run `wechat-mcp import export.json --chat-id my-team` with a ChatLab 0.0.2 WeCha
 Configure a stdio client with the absolute path to the installed executable and the argument `serve`. Hermes can launch the same executable. `list_wechat_conversations`, `get_wechat_records`, `search_wechat_knowledge` and `preview_daily_summary` accept conversation filters. Use `get_message_evidence` or a `wechat-mcp://messages/{message_id}` resource to verify a quotation. The local report groups quoted text by simple decision and action markers. The MCP host controls any model-assisted analysis.
 
 The archive defaults to `~/.wechat-mcp/records.sqlite3`. Use the global `--db` option before a subcommand or set `WECHAT_MCP_DB` to choose another archive. Each web session uses a random URL on IPv4 loopback. Share imported records only with clients you intend to use.
+
+## Moments, Official Accounts, Mini Programs, Channels and chat videos
+
+The Content Library (内容库) separates shared cards, text, visible OCR, article bodies and sampled video. Use `wechat-mcp ingest posts.json`, `wechat-mcp ingest saved-article.html` or `wechat-mcp ingest card.xml`. Query `search_wechat_content`, `get_wechat_content` and `preview_wechat_digest`. Each result has a `wechat-mcp://content/{id}` reference. A public article blocked by verification remains a link.
+
+Use `python -m pip install ".[media]"` from the source directory for optional local OCR and transcription. Install FFmpeg and ffprobe on PATH and supply a cached faster-whisper model. Then run `wechat-mcp ingest clip.mp4 --kind video --samples 10`. Up to 12 frames and the first 600 seconds of speech can be sampled. Use `get_wechat_video_frame` to inspect a JPEG. A Channels share card alone does not supply a media file.
+
+Set `WECHAT_MCP_INBOX` to a dedicated absolute directory to enable `import_wechat_file`. On Windows, set `WECHAT_MCP_WINDOW_EXE` to verified full paths separated by semicolons to enable foreground OCR and one-off image crops. Only enable these for trusted clients. See the [input examples and tool list](docs/content.md).
 
 ## Windows and migration
 

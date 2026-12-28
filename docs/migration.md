@@ -2,7 +2,7 @@
 
 WeChat MCP 源自 [WeChatAI](https://github.com/jodancain/wwwwcccccddddd/tree/d7a3da699799ace5b54fbcdf0428ed2061bab928) 的聊天工作台、记录查询、知识检索及日报需求。旧仓继续承载原应用、历史提交和旧版部署说明。此版本的源码与测试可独立安装。
 
-| 旧能力 | v0.1.1 使用方式 |
+| 旧能力 | v0.2.0 使用方式 |
 |---|---|
 | 项目状态、会话和历史记录 | `wechat_project_status`、`list_wechat_conversations`、`get_wechat_records` 使用当前导入库 |
 | 针对某个联系人的上下文、历史、搜索 | 将会话 ID 传给 `get_conversation_context`、`get_wechat_records` 或 `search_wechat_knowledge` |
@@ -13,7 +13,9 @@ WeChat MCP 源自 [WeChatAI](https://github.com/jodancain/wwwwcccccddddd/tree/d7
 | 三栏聊天界面 | `wechat-mcp web` 打开 Vue 工作台，支持会话、分页、搜索、按日摘要、原文回查 |
 | 自动回复、发送 | `draft_wechat_reply` 只产生可核对的草稿；操作者可通过 Windows CLI 提交 |
 | Hermes、模型提供商 | Hermes 等宿主启动标准 stdio 服务，使用宿主已选的模型。云端处理范围取决于宿主配置 |
-| 媒体、训练和实时同步 | 公开核心导入用户提供的记录和媒体描述。旧客户端的实时同步、媒体播放、模型训练、独立 Agent 面板继续在旧项目维护 |
+| 朋友圈、公众号、小程序、视频号、微信视频 | [内容库](content.md)支持分享卡、前台页面、保存的文章和本地视频。`import_legacy_shares` 只提取指定会话的一页可识别分享与视频说明 |
+| 历史归档服务 | `legacy_project_status` 与 `legacy_knowledge_status` 查看服务和知识库状态。归档内容的更新日期取决于来源 |
+| 训练和实时同步 | 自动同步、模型训练和独立 Agent 面板由原项目维护 |
 
 ## 配置旧服务
 

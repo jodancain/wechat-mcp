@@ -14,7 +14,7 @@ def run():
     fx = Path(os.environ["SystemRoot"]) / "Microsoft.NET/Framework64/v4.0.30319"
     wpf = fx / "WPF"
     with tempfile.TemporaryDirectory() as temp:
-        temp = Path(temp)
+        temp = Path(temp).resolve()
         exe = temp / "FixtureWindow.exe"
         ready, receipt = temp / "ready", temp / "receipt"
         src = Path(__file__).resolve().parents[1] / "tests/fixtures/FixtureWindow.cs"
@@ -53,10 +53,23 @@ def run():
         }
         proc = subprocess.Popen([str(exe), str(ready), str(receipt)])
         try:
+            print("Waiting for the synthetic WPF test window to take focus", flush=True)
             for _ in range(100):
                 if ready.exists():
                     break
                 time.sleep(0.05)
+            if not ready.exists():
+                raise RuntimeError("Synthetic test window did not render")
+            import win32gui
+            import win32process
+
+            for _ in range(300):
+                hwnd = win32gui.GetForegroundWindow()
+                if hwnd and win32process.GetWindowThreadProcessId(hwnd)[1] == proc.pid:
+                    break
+                time.sleep(0.05)
+            else:
+                raise RuntimeError("Focus the synthetic test window to continue")
             probe = invoke(profile, draft, "probe")
             if probe.get("status") != "target_verified":
                 raise RuntimeError("Unable to verify synthetic window")

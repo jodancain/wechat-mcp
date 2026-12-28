@@ -22,7 +22,11 @@ header {
 }
 header strong {
   font-size: 21px;
+  margin-right:auto;
 }
+header { gap:8px; }
+header button {color:#e1efe8; background:transparent; border-color:transparent; padding:5px 10px; }
+header button[aria-pressed=true],header button:hover {color:#123f33;background:#e2f2ea;}
 header span {
   color: #c7dfd6;
 }

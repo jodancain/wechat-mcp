@@ -10,5 +10,6 @@
 | [Ollama Chat API](https://docs.ollama.com/api/chat) | 可选的本机问答接口，需要操作者安装模型。未配置时，会话搜索、引用和按日摘要仍可使用。 |
 | [WeChat Radar](https://github.com/jodancain/wechat-radar) | 账号下相关的群聊话题与日报看板。这里侧重单条消息的可追溯引用；两者没有运行时依赖，Radar 的平台测试结果也不代表本项目通过了同样的测试。 |
 | 账号下原有 WeChatAI 项目 | 已有本机归档可以迁移，既有服务也可以按需接入。逐项能力映射、配置条件和数据范围见[迁移表](migration.md)。 |
+| FFmpeg、RapidOCR、faster-whisper | 可选的本机视频解码、画面文字识别和语音转写。媒体文件由用户单独提供。见[内容库](content.md)。 |
 
 比较范围是与当前代码直接有关的公开来源，不代表已覆盖 GitHub 上所有同名仓库，也不是跨项目兼容认证。

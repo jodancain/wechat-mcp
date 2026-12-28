@@ -1,9 +1,9 @@
-# WeChat MCP 0.1.1
+# WeChat MCP 0.2.0
 
-工作台现在能按会话名或 ID 查找，并逐页浏览完整会话列表。之前排在前 200 名以后的会话无法从侧栏打开。消息恰好填满最后一页时，“下一页”会正确停用。MCP 工具 `list_wechat_conversations` 新增可选的 `page` 参数，原有调用方式仍然有效。
+新版内容库支持朋友圈、公众号、小程序、视频号和微信视频。可按来源、日期、作者和关键词查找，复制引用，查看视频抽帧及转写。Windows 前台页面需显式配置。公众号验证页仅保留链接，视频号卡片只展示随卡片提供的信息。本地视频可单独导入。
 
-The workbench can now find conversations by name or ID and browse past the first 200 chats. It no longer offers an empty next page when the last message fills the current page. MCP clients can pass an optional one-based `page` to `list_wechat_conversations`.
+The library distinguishes cards, visible pages, article bodies and sampled media. This release also adds scoped legacy archive import, corrects Windows console encoding and checks the bundled UI against the source.
 
-Install the wheel in a Python 3.11+ environment, run `wechat-mcp demo`, then `wechat-mcp web`. The wheel, Python source distribution and full source ZIP are verified against the tracked source; all three are listed in `SHA256SUMS.txt`. On Windows, run `Get-FileHash <downloaded-file> -Algorithm SHA256` and compare the result with its entry.
+安装 Python 3.11+ 和下方 wheel 后，运行 `wechat-mcp demo`、`wechat-mcp web`。媒体功能的 FFmpeg、OCR 和本地语音模型需要单独准备。见[五类内容指南](https://github.com/jodancain/wechat-mcp/blob/v0.2.0/docs/content.md) 和 [English README](https://github.com/jodancain/wechat-mcp/blob/v0.2.0/README.en.md)。
 
-Windows desktop submission still requires operator confirmation and a locally verified profile. Tests use synthetic messages and do not establish delivery to a live WeChat account.
+The wheel, source distribution and full source ZIP are verified against Git. Compare `Get-FileHash <file> -Algorithm SHA256` with `SHA256SUMS.txt`. Public fixtures are synthetic.

@@ -9,7 +9,7 @@ public class FixtureWindow {
     [STAThread]
     public static void Main(string[] args) {
         var win = new Window { Title = "WeChat MCP synthetic UI test", Width = 360, Height = 190,
-            ShowInTaskbar = false, WindowStartupLocation = WindowStartupLocation.CenterScreen };
+            ShowInTaskbar = true, WindowStartupLocation = WindowStartupLocation.CenterScreen };
         var box = new StackPanel { Margin = new Thickness(10) };
         var title = new TextBlock { Text = "Synthetic Test Room" };
         var id = new TextBlock { Text = "fixture-room-01" };
@@ -24,6 +24,7 @@ public class FixtureWindow {
         box.Children.Add(title); box.Children.Add(id); box.Children.Add(edit); box.Children.Add(send);
         win.Content = box;
         send.Click += delegate { File.WriteAllText(args[1],edit.Text); win.Close(); };
+        win.Topmost = true;
         win.ContentRendered += delegate { win.Activate(); File.WriteAllText(args[0],"ready"); };
         var timer = new DispatcherTimer { Interval=TimeSpan.FromSeconds(45) };
         timer.Tick += delegate { win.Close(); };

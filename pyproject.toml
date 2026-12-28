@@ -4,13 +4,16 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "jodancain-wechat-mcp"
-version = "0.1.1"
+version = "0.2.0"
 description = "Local WeChat conversation search, evidence-linked reports and reviewed reply drafts"
 readme = "README.md"
 license-files = ["NOTICE.md"]
 requires-python = ">=3.11"
-dependencies = ["mcp==1.28.0", "comtypes>=1.4.10,<2; sys_platform == 'win32'"]
+dependencies = ["mcp==1.28.0", "comtypes>=1.4.10,<2; sys_platform == 'win32'", "beautifulsoup4>=4.12,<5", "defusedxml>=0.7,<1"]
 authors = [{name = "WeChat MCP contributors"}]
+
+[project.optional-dependencies]
+media = ["faster-whisper>=1.1,<2", "rapidocr-onnxruntime>=1.4,<2", "Pillow>=10"]
 
 [project.urls]
 Repository = "https://github.com/jodancain/wechat-mcp"

@@ -37,6 +37,8 @@ def invoke(profile, draft, action):
             [sys.executable, "-m", "wechat_mcp.windows_worker"],
             input=json.dumps(payload),
             capture_output=True,
+            # A new console can take focus from the window being verified.
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
             text=True,
             timeout=12,
         )

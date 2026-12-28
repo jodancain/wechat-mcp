@@ -20,6 +20,27 @@ class BridgeTests(unittest.TestCase):
             def log_message(self, *args):
                 pass
 
+            def do_GET(self):
+                self.send_response(200)
+                self.end_headers()
+                data = {
+                    "items": [
+                        {
+                            "id": 1,
+                            "type": 49,
+                            "create_time": 100,
+                            "display_content": {
+                                "title": "Card",
+                                "appid": "app",
+                                "pagepath": "index",
+                            },
+                        },
+                        {"id": 2, "type": 43, "create_time": 200, "content": "Clip"},
+                        {"id": 3, "type": 1, "content": "Hello"},
+                    ]
+                }
+                self.wfile.write(json.dumps(data).encode())
+
             def do_POST(self):
                 seen.append(
                     (
@@ -54,6 +75,20 @@ class BridgeTests(unittest.TestCase):
                     names = {t.name for t in asyncio.run(app.list_tools())}
                     self.assertNotIn("embed_wechat_knowledge", names)
                     self.assertNotIn("send_daily_summary_now", names)
+                    from wechat_mcp import content
+
+                    for _ in range(2):
+                        asyncio.run(
+                            app.call_tool("import_legacy_shares", {"talker": "demo"})
+                        )
+                    counts = content.overview(store)
+                    self.assertEqual(
+                        (counts["mini_program"], counts["video"], sum(counts.values())),
+                        (1, 1, 2),
+                    )
+                    self.assertEqual(
+                        content.search(store, kind="video")["items"][0]["ts"], 200
+                    )
                     asyncio.run(
                         app.call_tool(
                             "legacy_knowledge_search",

@@ -49,8 +49,10 @@ class Store:
     def __init__(self, path=None):
         self.path = Path(path) if path is not None else home_db()
         self.path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        from .content import SCHEMA as content_schema
+
         with self.connection() as db:
-            db.executescript(SCHEMA)
+            db.executescript(SCHEMA + content_schema)
 
     @contextmanager
     def connection(self):
@@ -93,6 +95,8 @@ class Store:
         return self.import_rows(chat, name, rows)
 
     def import_rows(self, chat, name, rows):
+        from .content import from_message, insert
+
         field(chat, "chat ID")
         field(name, "chat name")
         occurrences = Counter()
@@ -134,10 +138,20 @@ class Store:
                     base = ident(chat, sender, ts, kind, body)
                     occurrences[base] += 1
                     key = ident(base, occurrences[base])
-                added += db.execute(
+                typed = from_message(row)
+                count = db.execute(
                     "INSERT INTO messages VALUES(?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING",
                     (key, chat, ts, sender, author, kind, body),
                 ).rowcount
+                added += count
+                if typed and (
+                    count
+                    or db.execute(
+                        "SELECT 1 FROM messages WHERE id=? AND body=? AND ts=? AND sender=?",
+                        (key, body, ts, sender),
+                    ).fetchone()
+                ):
+                    insert(db, typed, key, from_chat=True)
         return {
             "chat": chat,
             "name": name,

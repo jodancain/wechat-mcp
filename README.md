@@ -2,7 +2,7 @@
 
 用 MCP 搜索自己导入的微信记录。问一句「项目群决定了什么？」，可以看到原话、发言人、时间和可回查的消息引用。附带一个本地 Vue 工作台，可以从摘要直接打开对应消息。
 
-[English](README.en.md) · [迁移与兼容性](docs/migration.md) · [Windows 桌面适配](docs/windows.md) · [下载 v0.1.1](https://github.com/jodancain/wechat-mcp/releases/tag/v0.1.1)
+[English](README.en.md) · [迁移与兼容性](docs/migration.md) · [Windows 桌面适配](docs/windows.md) · [下载 v0.2.0](https://github.com/jodancain/wechat-mcp/releases/tag/v0.2.0)
 
 [相关项目与集成范围](docs/ecosystem.md)列出了 Windows-MCP、ChatLab、WeChat Radar 和旧版 WeChatAI 分别与本项目的关系。
 
@@ -14,7 +14,7 @@
 
 ```powershell
 py -3.11 -m venv .venv
-.\.venv\Scripts\python -m pip install .\jodancain_wechat_mcp-0.1.1-py3-none-any.whl
+.\.venv\Scripts\python -m pip install .\jodancain_wechat_mcp-0.2.0-py3-none-any.whl
 .\.venv\Scripts\wechat-mcp demo
 .\.venv\Scripts\wechat-mcp web
 ```
@@ -25,6 +25,20 @@ py -3.11 -m venv .venv
 .\.venv\Scripts\wechat-mcp search 封面 --chat demo-studio
 .\.venv\Scripts\wechat-mcp report --chat demo-studio --day 2025-12-05
 ```
+
+## 读取朋友圈、公众号、小程序、视频号和微信视频
+
+在工作台「内容库」筛选五类来源。每条记录标明读取到了分享卡片、可见文字、网页正文还是视频抽样。点击时间点可以核对本地视频画面。助手可通过 `search_wechat_content` 查找文字，通过 `get_wechat_content` 和 `get_wechat_video_frame` 核对原文及抽帧。
+
+![合成材料的内容库](docs/library.png)
+
+```powershell
+.\.venv\Scripts\wechat-mcp ingest .\saved-article.html
+.\.venv\Scripts\wechat-mcp ingest .\card.xml
+.\.venv\Scripts\wechat-mcp content --kind article
+```
+
+[五类内容操作指南](docs/content.md)包含可直接保存的 JSON 样例、Windows 前台读取、视频转写与模型准备步骤。视频解码需 FFmpeg，OCR 和语音转写使用可选的 `media` 依赖。输入由用户选择。文章验证页只保留链接，分享卡片无法提供未附带的音视频。
 
 ## 接入助手
 
@@ -64,7 +78,7 @@ npm --prefix workbench ci
 npm --prefix workbench run build
 py -3.11 -m pip install build
 py -3.11 -m build
-py -3.11 -m pip install .\dist\jodancain_wechat_mcp-0.1.1-py3-none-any.whl
+py -3.11 -m pip install .\dist\jodancain_wechat_mcp-0.2.0-py3-none-any.whl
 py -3.11 -m unittest discover -s tests -v
 ```
 
