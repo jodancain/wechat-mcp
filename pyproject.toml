@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "jodancain-wechat-mcp"
-version = "0.2.0"
+version = "0.2.1"
 description = "Local WeChat conversation search, evidence-linked reports and reviewed reply drafts"
 readme = "README.md"
 license-files = ["NOTICE.md"]

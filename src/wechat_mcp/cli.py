@@ -122,8 +122,10 @@ def main():
         else:
             store = Store(args.db)
             if args.action in ("serve", None):
+                from .media import prepare_stdio_media
                 from .server import build_server
 
+                prepare_stdio_media()
                 build_server(store).run(transport="stdio")
                 return
             if args.action == "web":

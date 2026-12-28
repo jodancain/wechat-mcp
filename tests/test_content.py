@@ -29,6 +29,38 @@ class ContentTests(unittest.TestCase):
         self.root = Path(temp.name)
         self.store = Store(self.root / "archive.db")
 
+    def test_windows_media_initializes_before_stdio_listens(self):
+        import sys
+        from types import SimpleNamespace
+
+        from wechat_mcp.cli import main
+
+        for enabled in ("WECHAT_MCP_WINDOW_EXE", "WECHAT_MCP_INBOX", None):
+            env = {"WECHAT_MCP_WINDOW_EXE": "", "WECHAT_MCP_INBOX": ""}
+            if enabled:
+                env[enabled] = "test"
+            calls = []
+
+            def load(name):
+                calls.append(name)
+                raise ImportError()
+
+            system = SimpleNamespace(name="nt", getenv=os.getenv)
+            with (
+                patch.dict(os.environ, env),
+                patch.object(media, "os", system),
+                patch.object(media, "import_module", side_effect=load),
+                patch("wechat_mcp.server.build_server") as server,
+                patch.object(
+                    sys, "argv", ["wechat-mcp", "--db", str(self.store.path), "serve"]
+                ),
+            ):
+                server.return_value.run.side_effect = lambda transport: calls.append(
+                    transport
+                )
+                main()
+            self.assertEqual(calls, ["numpy", "stdio"] if enabled else ["stdio"])
+
     def test_five_sources_paging_and_evidence(self):
         data = [
             {

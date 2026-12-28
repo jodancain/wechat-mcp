@@ -2,7 +2,7 @@
 
 Search locally imported WeChat conversations from an MCP assistant. Reports quote messages and link back to each original using a stable resource URI. The bundled Vue workbench shows conversations, a message timeline, decisions and action items.
 
-[中文](README.md) · [Release downloads](https://github.com/jodancain/wechat-mcp/releases/tag/v0.2.0)
+[中文](README.md) · [Release downloads](https://github.com/jodancain/wechat-mcp/releases/tag/v0.2.1)
 
 The [ecosystem notes (Chinese)](docs/ecosystem.md) distinguish runtime dependencies, format support and related projects.
 
@@ -13,7 +13,7 @@ The [ecosystem notes (Chinese)](docs/ecosystem.md) distinguish runtime dependenc
 Download the wheel from the release page. From its directory, run these commands with Python 3.11 or newer in a virtual environment:
 
 ```console
-python -m pip install ./jodancain_wechat_mcp-0.2.0-py3-none-any.whl
+python -m pip install ./jodancain_wechat_mcp-0.2.1-py3-none-any.whl
 wechat-mcp demo
 wechat-mcp web
 ```

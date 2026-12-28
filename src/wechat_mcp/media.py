@@ -8,12 +8,26 @@ import shutil
 import subprocess
 import tempfile
 from functools import lru_cache
+from importlib import import_module
 from pathlib import Path
 
 from .content import category, save
 
 IMAGE = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
 VIDEO = {".mp4", ".mov", ".m4v", ".webm", ".mkv"}
+
+
+def prepare_stdio_media():
+    """Load the optional native array runtime before Windows starts reading stdin."""
+    if os.name == "nt" and (
+        os.getenv("WECHAT_MCP_INBOX") or os.getenv("WECHAT_MCP_WINDOW_EXE")
+    ):
+        # The first NumPy import can hang once a background stdio read is pending.
+        try:
+            import_module("numpy")
+        except (ImportError, OSError):
+            # Keep non-media tools available in installations without the extra.
+            pass
 
 
 @lru_cache(maxsize=1)

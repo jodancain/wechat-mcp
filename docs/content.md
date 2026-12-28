@@ -45,7 +45,7 @@ ChatLab 消息可带一个同样结构的 `wechat_content` 对象。导入 `appm
 源码目录可用 `python -m pip install ".[media]"` 添加媒体依赖。下载 wheel 的用户可按下例安装。FFmpeg 和 ffprobe 需在 PATH 中。转写默认使用本机已缓存的 faster-whisper `base` 模型，也可将 `WECHAT_MCP_ASR_MODEL` 指向已有模型目录。默认语言为 `zh`，可用 `WECHAT_MCP_LANGUAGE` 修改。服务不会下载模型。
 
 ```powershell
-python -m pip install ".\jodancain_wechat_mcp-0.2.0-py3-none-any.whl[media]"
+python -m pip install ".\jodancain_wechat_mcp-0.2.1-py3-none-any.whl[media]"
 wechat-mcp ingest .\clip.mp4 --kind video --samples 10
 wechat-mcp ingest .\saved.mp4 --kind channels --no-asr
 wechat-mcp ingest .\mini.png --kind mini_program

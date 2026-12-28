@@ -2,7 +2,7 @@
 
 用 MCP 搜索自己导入的微信记录。问一句「项目群决定了什么？」，可以看到原话、发言人、时间和可回查的消息引用。附带一个本地 Vue 工作台，可以从摘要直接打开对应消息。
 
-[English](README.en.md) · [迁移与兼容性](docs/migration.md) · [Windows 桌面适配](docs/windows.md) · [下载 v0.2.0](https://github.com/jodancain/wechat-mcp/releases/tag/v0.2.0)
+[English](README.en.md) · [迁移与兼容性](docs/migration.md) · [Windows 桌面适配](docs/windows.md) · [下载 v0.2.1](https://github.com/jodancain/wechat-mcp/releases/tag/v0.2.1)
 
 [相关项目与集成范围](docs/ecosystem.md)列出了 Windows-MCP、ChatLab、WeChat Radar 和旧版 WeChatAI 分别与本项目的关系。
 
@@ -14,7 +14,7 @@
 
 ```powershell
 py -3.11 -m venv .venv
-.\.venv\Scripts\python -m pip install .\jodancain_wechat_mcp-0.2.0-py3-none-any.whl
+.\.venv\Scripts\python -m pip install .\jodancain_wechat_mcp-0.2.1-py3-none-any.whl
 .\.venv\Scripts\wechat-mcp demo
 .\.venv\Scripts\wechat-mcp web
 ```
@@ -78,7 +78,7 @@ npm --prefix workbench ci
 npm --prefix workbench run build
 py -3.11 -m pip install build
 py -3.11 -m build
-py -3.11 -m pip install .\dist\jodancain_wechat_mcp-0.2.0-py3-none-any.whl
+py -3.11 -m pip install .\dist\jodancain_wechat_mcp-0.2.1-py3-none-any.whl
 py -3.11 -m unittest discover -s tests -v
 ```
 
