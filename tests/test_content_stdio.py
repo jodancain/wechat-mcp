@@ -52,6 +52,10 @@ class ContentProtocolTests(unittest.IsolatedAsyncioTestCase):
                     self.assertFalse(result.isError)
                     return json.loads(result.content[0].text)
 
+                status = await call("wechat_sync_status")
+                self.assertFalse(status["running"])
+                self.assertEqual(status["counts"]["video"], 1)
+                self.assertNotIn(str(root), json.dumps(status))
                 for kind in ("moments", "mini_program", "channels"):
                     await call(
                         "import_wechat_share", category=kind, text="确认 " + kind

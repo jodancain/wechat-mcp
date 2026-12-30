@@ -2,7 +2,7 @@
 
 Search locally imported WeChat conversations from an MCP assistant. Reports quote messages and link back to each original using a stable resource URI. The bundled Vue workbench shows conversations, a message timeline, decisions and action items.
 
-[中文](README.md) · [Release downloads](https://github.com/jodancain/wechat-mcp/releases/tag/v0.2.1)
+[中文](README.md) · [Release downloads](https://github.com/jodancain/wechat-mcp/releases/tag/v0.3.0)
 
 The [ecosystem notes (Chinese)](docs/ecosystem.md) distinguish runtime dependencies, format support and related projects.
 
@@ -13,7 +13,7 @@ The [ecosystem notes (Chinese)](docs/ecosystem.md) distinguish runtime dependenc
 Download the wheel from the release page. From its directory, run these commands with Python 3.11 or newer in a virtual environment:
 
 ```console
-python -m pip install ./jodancain_wechat_mcp-0.2.1-py3-none-any.whl
+python -m pip install ./jodancain_wechat_mcp-0.3.0-py3-none-any.whl
 wechat-mcp demo
 wechat-mcp web
 ```
@@ -35,6 +35,12 @@ The Content Library (内容库) separates shared cards, text, visible OCR, artic
 Use `python -m pip install ".[media]"` from the source directory for optional local OCR and transcription. Install FFmpeg and ffprobe on PATH and supply a cached faster-whisper model. Then run `wechat-mcp ingest clip.mp4 --kind video --samples 10`. Up to 12 frames and the first 600 seconds of speech can be sampled. Use `get_wechat_video_frame` to inspect a JPEG. A Channels share card alone does not supply a media file.
 
 Set `WECHAT_MCP_INBOX` to a dedicated absolute directory to enable `import_wechat_file`. On Windows, set `WECHAT_MCP_WINDOW_EXE` to verified full paths separated by semicolons to enable foreground OCR and one-off image crops. Only enable these for trusted clients. See the [input examples and tool list](docs/content.md).
+
+## Incremental sync
+
+Configure a [local source](docs/sync.md) and run `wechat-mcp sync watch` alongside the MCP client. The worker polls append-only WeChatAI application archives, ChatLab exports, JSONL events, explicit content folders and month-based MP4 caches. The workbench and `wechat_sync_status` report the archive cutoff, heartbeat and video backlog. Stop the worker with `wechat-mcp sync stop`.
+
+On Windows, calibrated foreground OCR is an optional source of page excerpts. It cannot recover unopened conversations. Keep the original export for independent verification. File modification times are labeled separately from message times.
 
 ## Windows and migration
 

@@ -38,6 +38,26 @@ def window_image(title, region="", *, preview=False):
     if os.name != "nt":
         raise ValueError("Visible-page capture requires Windows")
     import ctypes
+
+    # PrintWindow writes physical pixels even in a DPI-virtualized host.
+    change = getattr(ctypes.WinDLL("user32"), "SetThreadDpiAwarenessContext", None)
+    if change is None:
+        raise ValueError("Per-monitor DPI support is required")
+    change.argtypes = [ctypes.c_void_p]
+    change.restype = ctypes.c_void_p
+    previous = change(-4)
+    if not previous:
+        raise ValueError("Cannot verify display scale")
+    try:
+        return _pixels(title, region, preview=preview)
+    finally:
+        change(previous)
+
+
+def _pixels(title, region="", *, preview=False):
+    if os.name != "nt":
+        raise ValueError("Visible-page capture requires Windows")
+    import ctypes
     from ctypes import wintypes
 
     import win32api

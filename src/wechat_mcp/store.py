@@ -65,7 +65,7 @@ class Store:
         finally:
             db.close()
 
-    def import_file(self, path, alias=None):
+    def import_file(self, path, alias=None, *, since=None):
         with Path(path).open("rb") as stream:
             content = stream.read(MAX_BYTES + 1)
         if len(content) > MAX_BYTES:
@@ -92,6 +92,15 @@ class Store:
         rows = data.get("messages")
         if not isinstance(rows, list):
             raise ValueError("messages must be an array")
+        if since is not None:
+            if any(
+                not isinstance(row, dict) or type(row.get("timestamp")) is not int
+                for row in rows
+            ):
+                raise ValueError("Invalid message timestamp")
+            rows = [row for row in rows if row["timestamp"] >= since]
+            if not rows:
+                return {"chat": chat, "name": name, "added": 0, "existing": 0}
         return self.import_rows(chat, name, rows)
 
     def import_rows(self, chat, name, rows):

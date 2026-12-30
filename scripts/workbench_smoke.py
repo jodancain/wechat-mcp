@@ -43,6 +43,11 @@ def run(cli, screenshot):
                 assert page.locator("article").count() == 3
                 if screenshot:
                     page.screenshot(path=screenshot)
+                page.get_by_role("button", name="同步状态").click()
+                panel = page.get_by_role("complementary", name="本机同步")
+                expect(panel).to_contain_text("同步进程未运行")
+                expect(panel).to_contain_text("聊天页面摘录")
+                panel.get_by_role("button", name="关闭").click()
                 page.get_by_role("textbox", name="搜索消息").fill("封面")
                 page.get_by_role("button", name="搜索", exact=True).click()
                 expect(page.locator("article")).to_have_count(1)

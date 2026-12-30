@@ -28,6 +28,13 @@ def main():
         "--chat-id", help="Stable conversation key, required when groupId is absent"
     )
     commands.add_parser("status")
+    watcher = commands.add_parser(
+        "sync", help="Run or inspect an opt-in local sync worker"
+    )
+    watcher.add_argument("mode", choices=["watch", "once", "status", "stop"])
+    watcher.add_argument(
+        "--config", type=Path, default=Path.home() / ".wechat-mcp" / "sync.json"
+    )
     files = commands.add_parser(
         "ingest", help="Index a shared card, exported page, screenshot or video"
     )
@@ -138,7 +145,18 @@ def main():
                         webbrowser.open(url)
                     server.serve_forever()
                 return
-            if args.action == "ingest":
+            if args.action == "sync":
+                from . import sync
+
+                if args.mode == "status":
+                    result = sync.status(store)
+                elif args.mode == "stop":
+                    result = sync.stop(store)
+                else:
+                    result = sync.run(
+                        store, sync.config(args.config), args.mode == "once"
+                    )
+            elif args.action == "ingest":
                 from .media import ingest_file
 
                 result = ingest_file(

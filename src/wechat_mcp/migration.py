@@ -7,6 +7,22 @@ from pathlib import Path
 from .store import field
 
 
+def legacy_row(row, talker):
+    from .content import from_message
+
+    sender = row["sender"] or ("self" if row["is_sender"] else talker)
+    card = from_message({"content": row["content"]})
+    return {
+        **({"wechat_content": card} if card else {}),
+        "sender": sender,
+        "accountName": sender,
+        "timestamp": row["create_time"],
+        "type": {1: 0, 3: 1, 34: 2, 43: 3, 62: 3, 47: 5}.get(row["type"], 99),
+        "content": row["display_content"] or row["content"] or "",
+        "platformMessageId": f"wechatai:{row['id']}",
+    }
+
+
 def import_archive(store, file, talker, name=None):
     source = Path(file).resolve(strict=True)
     if source == store.path.resolve():
@@ -49,21 +65,7 @@ def import_archive(store, file, talker, name=None):
                                           FROM messages WHERE talker=? ORDER BY id""",
                     (talker,),
                 ):
-                    sender = row["sender"] or ("self" if row["is_sender"] else talker)
-                    from .content import from_message
-
-                    card = from_message({"content": row["content"]})
-                    yield {
-                        **({"wechat_content": card} if card else {}),
-                        "sender": sender,
-                        "accountName": sender,
-                        "timestamp": row["create_time"],
-                        "type": {1: 0, 3: 1, 34: 2, 43: 3, 62: 3, 47: 5}.get(
-                            row["type"], 99
-                        ),
-                        "content": row["display_content"] or row["content"] or "",
-                        "platformMessageId": f"wechatai:{row['id']}",
-                    }
+                    yield legacy_row(row, talker)
 
             return store.import_rows(talker, name or talker, rows())
     except sqlite3.DatabaseError as error:

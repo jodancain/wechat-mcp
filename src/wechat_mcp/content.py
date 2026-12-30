@@ -197,7 +197,15 @@ def normalize(data, coverage=None):
         raise ValueError("Use Unix seconds")
     if ts is not None:
         item["timestamp"] = ts
-    if coverage in ("video_sample", "visible_page", "image_ocr", "article_body"):
+    if coverage in (
+        "video_sample",
+        "video_pending",
+        "visible_page",
+        "image_ocr",
+        "article_body",
+    ):
+        if data.get("time_basis") == "file_modified":
+            item["time_basis"] = "file_modified"
         for k in (
             "duration",
             "frames",
@@ -361,7 +369,7 @@ def lookup(store, key):
         "id": key,
         "ts": r["ts"],
         "chat": r["chat"],
-        "time_basis": "provided"
+        "time_basis": item.get("time_basis", "provided")
         if "timestamp" in item or not r["chat"].startswith("content:")
         else "imported",
         "source": "wechat-mcp://content/" + key,

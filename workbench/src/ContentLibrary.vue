@@ -1,8 +1,9 @@
 <script setup>
-import { onMounted, ref } from 'vue'
+import { onMounted, ref, watch } from 'vue'
+const props = defineProps({revision:Number})
 
 const categories = { '': '全部内容', moments: '朋友圈', article: '公众号', mini_program: '小程序', channels: '视频号', video: '微信视频' }
-const coverage = { card: '仅卡片', shared_text: '分享文本', article_body: '文章正文', image_ocr: '图片识别', visible_page: '可见区域', video_sample: '视频抽样' }
+const coverage = { card: '仅卡片', shared_text: '分享文本', article_body: '文章正文', image_ocr: '图片识别', visible_page: '可见区域', video_sample: '视频抽样', video_pending:'已索引 · 待分析' }
 const filter = ref(''), query = ref(''), day = ref(''), author = ref('')
 const items = ref([]), active = ref(null), page = ref(1), more = ref(false)
 const loading = ref(false), error = ref(''), frame = ref(0)
@@ -59,6 +60,18 @@ async function load(kind=filter.value, number=1) {
     if(id===revision) loading.value=false
   }
 }
+watch(()=>props.revision, async ()=>{
+  if (loading.value || page.value!==1) return
+  const current=revision
+  try {
+    const next=await get('content',{kind:filter.value,q:query.value,author:author.value,day:day.value,page:1})
+    if (current!==revision) return
+    items.value=next.items
+    more.value=next.has_more
+    if (!active.value && next.items.length) await openItem(next.items[0])
+    else if (active.value?.coverage==='video_pending') await openItem(active.value)
+  } catch(e) { if (current===revision) error.value=e.message }
+})
 onMounted(()=>load())
 </script>
 <template>
@@ -94,7 +107,7 @@ onMounted(()=>load())
     <aside v-if="active" class="source">
       <small>{{categories[active.category]}} · {{coverage[active.coverage]}}</small>
       <h1>{{active.title || active.author}}</h1>
-      <time>{{active.author}} · {{active.time_basis==='imported'?'导入于 ':''}}{{when(active.ts)}}</time>
+      <time>{{active.author}} · {{active.time_basis==='file_modified'?'文件修改于 ':active.time_basis==='imported'?'导入于 ':''}}{{when(active.ts)}}</time>
       <p v-if="active.notice" class="notice">{{active.notice}}</p>
       <p v-if="active.description">{{active.description}}</p>
       <p v-if="active.url"><a :href="active.url" rel="noreferrer noopener" target="_blank">打开原链接 ↗</a></p>

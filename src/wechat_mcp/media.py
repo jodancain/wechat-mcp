@@ -7,6 +7,7 @@ import os
 import shutil
 import subprocess
 import tempfile
+import threading
 from functools import lru_cache
 from importlib import import_module
 from pathlib import Path
@@ -37,6 +38,15 @@ def _ocr_engine():
     return RapidOCR(intra_op_num_threads=2, inter_op_num_threads=1)
 
 
+_ocr_lock = threading.Lock()
+
+
+def recognize(array):
+    with _ocr_lock:
+        rows, _ = _ocr_engine()(array)
+    return rows or []
+
+
 def ocr(raw):
     from PIL import Image
 
@@ -46,20 +56,27 @@ def ocr(raw):
         im.thumbnail((1800, 1800))
         import numpy as np
 
-        rows, _ = _ocr_engine()(np.asarray(im.convert("RGB"))[:, :, ::-1].copy())
+        rows = recognize(np.asarray(im.convert("RGB"))[:, :, ::-1].copy())
     return "\n".join(row[1] for row in rows or [])
+
+
+_speech = threading.local()
 
 
 def transcribe(wav):
     from faster_whisper import WhisperModel
 
-    model = WhisperModel(
-        os.getenv("WECHAT_MCP_ASR_MODEL", "base"),
-        device="cpu",
-        compute_type="int8",
-        cpu_threads=4,
-        local_files_only=True,
-    )
+    name = os.getenv("WECHAT_MCP_ASR_MODEL", "base")
+    if getattr(_speech, "name", None) != name:
+        _speech.model = WhisperModel(
+            name,
+            device="cpu",
+            compute_type="int8",
+            cpu_threads=4,
+            local_files_only=True,
+        )
+        _speech.name = name
+    model = _speech.model
     parts, _ = model.transcribe(
         str(wav),
         language=os.getenv("WECHAT_MCP_LANGUAGE", "zh") or None,
@@ -105,7 +122,15 @@ def screenshot(raw, kind, title="", author="", visible=False):
 
 
 def inspect_video(
-    path, kind="video", title="", author="", samples=8, asr=True, images=None
+    path,
+    kind="video",
+    title="",
+    author="",
+    samples=8,
+    asr=True,
+    images=None,
+    *,
+    metadata_only=False,
 ):
     path = Path(path).resolve(strict=True)
     if (
@@ -146,6 +171,16 @@ def inspect_video(
     ):
         raise ValueError("Unsupported video duration or dimensions")
     audio = any(s["codec_type"] == "audio" for s in tracks)
+    if metadata_only:
+        return {
+            "category": kind,
+            "title": title or "微信视频",
+            "author": author,
+            "sha256": digest,
+            "duration": dur,
+            "has_audio": audio,
+            "notice": f"{dur:.1f} 秒。已索引本地文件，仍待抽帧。",
+        }
     notes, frames, parts = [], [], []
     count = min(samples, max(1, int(dur) + 1))
     for i in range(count):

@@ -92,6 +92,13 @@ def build_server(store=None):
             """Ask the opted-in local Ollama model about the latest 24 records and resolve its citations."""
             return ask(store, talker, question)
 
+    @app.tool()
+    def wechat_sync_status() -> dict:
+        """Local worker heartbeat, per-source errors, queue depth and chat coverage. OCR excerpts are not message history."""
+        from .sync import status
+
+        return status(store)
+
     register_content(app, store)
     register_legacy(app, store)
     return app

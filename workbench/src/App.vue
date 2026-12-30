@@ -1,6 +1,15 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import ContentLibrary from './ContentLibrary.vue'
+import SyncStatus from './SyncStatus.vue'
+const streamRevision = ref(0)
+async function refreshLive() {
+  streamRevision.value++
+  if (library.value || loading.value || listing.value || evidence.value) return
+  const previous = chat.value?.id
+  await listChats(chatPage.value,activeFilter.value)
+  if (previous && previous===chat.value?.id && page.value===1) load()
+}
 const library = ref(false)
 const chats = ref([]),
   chat = ref(null),
@@ -103,8 +112,9 @@ onMounted(() => listChats(1, ''))
   <header><strong>WeChat MCP</strong>
     <button :aria-pressed="!library" @click="library=false">会话</button>
     <button :aria-pressed="library" @click="library=true; evidence=null; ++evidenceRevision">内容库</button>
+    <SyncStatus @refresh="refreshLive" />
   </header>
-  <ContentLibrary v-if="library" />
+  <ContentLibrary v-if="library" :revision="streamRevision" />
   <template v-else>
   <p v-if="error" role="alert">{{ error }}</p>
   <main>

@@ -58,7 +58,11 @@ def start(store, port=0):
             q = {k: v[0] for k, v in parse_qs(loc.query).items()}
             try:
                 chat = q.get("chat", "")
-                if key == "api/content":
+                if key == "api/sync":
+                    from .sync import status
+
+                    result = status(store)
+                elif key == "api/content":
                     result = content.search(
                         store,
                         q.get("kind", ""),
